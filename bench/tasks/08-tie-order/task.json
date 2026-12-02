@@ -1,0 +1,4 @@
+{
+  "id": "08-tie-order",
+  "issue": "In the top-links list, links with the same number of clicks show up in alphabetical order. They should stay in the order they were first clicked."
+}

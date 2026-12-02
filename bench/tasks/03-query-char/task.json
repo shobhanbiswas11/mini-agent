@@ -1,0 +1,4 @@
+{
+  "id": "03-query-char",
+  "issue": "Links to a home page with a query string lose their last character. `https://example.com/?ref=newsletter` gets saved as `https://example.com/?ref=newslette`."
+}

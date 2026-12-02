@@ -1,0 +1,4 @@
+{
+  "id": "02-slug-digits",
+  "issue": "Users can't create the custom slug `summer-sale-2026`. They get the error \"slug may only use a-z, 0-9 and single dashes between words\", but that slug only uses those characters."
+}

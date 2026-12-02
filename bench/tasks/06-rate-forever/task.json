@@ -1,0 +1,4 @@
+{
+  "id": "06-rate-forever",
+  "issue": "Once a user hits the rate limit they stay blocked forever, even the next day. The limit is supposed to reset every window."
+}

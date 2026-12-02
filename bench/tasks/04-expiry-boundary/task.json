@@ -1,0 +1,4 @@
+{
+  "id": "04-expiry-boundary",
+  "issue": "A link created with a 60-second ttl still opens at exactly 60 seconds after it was created. It should stop working the moment the ttl is over."
+}

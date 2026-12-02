@@ -1,0 +1,4 @@
+{
+  "id": "01-code-case",
+  "issue": "Short codes with capital letters open the wrong link. For example the code `Z` opens the same page as `z`. Codes are case-sensitive and must stay that way."
+}

@@ -1,0 +1,9 @@
+[project]
+name = "shrinkly"
+version = "1.0.0"
+description = "A tiny URL shortener core. Practice repo for coding agents."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

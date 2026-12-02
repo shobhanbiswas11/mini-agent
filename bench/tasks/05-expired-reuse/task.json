@@ -1,0 +1,4 @@
+{
+  "id": "05-expired-reuse",
+  "issue": "After a short link expires, shortening the same URL again gives back the same dead short code, which doesn't open. It should create a new working link."
+}
