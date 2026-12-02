@@ -58,6 +58,29 @@ def read_file(path):
     return resolve(path).read_text()
 
 
+@tool("Replace one exact, unique piece of text in a file. To create a new file, pass an empty old_str.",
+      path="file path", old_str="the exact text to replace", new_str="the new text")
+def edit_file(path, old_str, new_str):
+    target = resolve(path)
+    if old_str == "":
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(new_str)
+        return f"created {path}"
+    text = target.read_text()
+    if text.count(old_str) != 1:
+        return f"error: old_str must appear exactly once in {path}, found {text.count(old_str)}"
+    target.write_text(text.replace(old_str, new_str))
+    return f"edited {path}"
+
+
+@tool("Run one shell command in the repository root, e.g. `pytest`. No pipes or chaining: output is already trimmed. Returns the exit code and output.",
+      command="the shell command")
+def run_command(command):
+    result = subprocess.run(command, shell=True, cwd=REPO, capture_output=True, text=True, timeout=60)
+    output = result.stdout + result.stderr
+    return f"exit code {result.returncode}\n{output[-8000:]}"
+
+
 def all_files():
     skip = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
     return [str(p.relative_to(REPO)) for p in sorted(REPO.rglob("*")) if p.is_file() and not skip & set(p.parts)]
