@@ -1,18 +1,125 @@
-# mini-agent, step 0: one call to the model. No tools, no loop. It can only talk.
-#   python agent.py "In one sentence: what is a coding agent?"
+# mini-agent: a coding agent in one file.
+#   python agent.py --repo ../bugshop "pytest is failing. Fix it."
+import json
 import os
+import re
+import subprocess
 import sys
+from pathlib import Path
 
 import anthropic
 
+from cost import Cost
+
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 MODEL = os.environ.get("MODEL", "claude-opus-5-5")
+REPO = Path(".").resolve()  # the repository the agent works in (set by --repo)
 
-response = client.messages.create(
-    model=MODEL,
-    max_tokens=2000,
-    messages=[{"role": "user", "content": " ".join(sys.argv[1:]) or "In one sentence: what is a coding agent?"}],
-)
-for block in response.content:
-    if block.type == "text":
-        print(block.text)
+SYSTEM = """You are a coding agent working inside a software repository.
+Look around with the tools before you change anything. Make the smallest change that fixes the problem.
+After every change, run the tests to check your work.
+When you are done, reply with a short summary of what you found or changed."""
+
+
+# ---- Tools. Each one is a normal Python function plus a description the model reads. ----
+
+TOOLS = []      # what we send to the model: name, description, input schema
+FUNCTIONS = {}  # what we run when the model asks: name -> function
+
+
+def tool(description, **params):
+    """Registers a function as a tool. params: argument name -> what it means."""
+    def register(fn):
+        TOOLS.append({
+            "name": fn.__name__,
+            "description": description,
+            "input_schema": {
+                "type": "object",
+                "properties": {name: {"type": "string", "description": d} for name, d in params.items()},
+                "required": list(params),
+            },
+        })
+        FUNCTIONS[fn.__name__] = fn
+        return fn
+    return register
+
+
+def resolve(path):
+    return REPO / path
+
+
+@tool("List every file in the repository.")
+def list_files():
+    return "\n".join(all_files())
+
+
+@tool("Read a text file.", path="file path, relative to the repository root")
+def read_file(path):
+    return resolve(path).read_text()
+
+
+def all_files():
+    skip = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
+    return [str(p.relative_to(REPO)) for p in sorted(REPO.rglob("*")) if p.is_file() and not skip & set(p.parts)]
+
+
+def run_tool(name, args):
+    try:
+        return FUNCTIONS[name](**args)
+    except Exception as e:  # errors go back to the model as text; it reads them and tries again
+        return f"error: {e}"
+
+
+# ---- The agent: call the model, run the tools it asks for, send back the results, repeat. ----
+
+def run_agent(task, max_turns=40):
+    cost = Cost(MODEL)
+    messages = [{"role": "user", "content": task}]
+
+    for turn in range(1, max_turns + 1):
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=8000,
+            system=SYSTEM,
+            tools=TOOLS,
+            messages=messages,
+            cache_control={"type": "ephemeral"},  # the history is resent every turn; caching makes that cheap
+        )
+        cost.add(response.usage)
+        messages.append({"role": "assistant", "content": response.content})
+
+        for block in response.content:
+            if block.type == "text":
+                print(color(36, block.text))
+
+        if response.stop_reason != "tool_use":  # the model didn't ask for a tool: it's done
+            return turn, cost
+
+        results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                print(color(33, f"→ {block.name}"), short(json.dumps(block.input)))
+                output = run_tool(block.name, block.input)
+                print(color(2, short(output, 300)))
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": output})
+        messages.append({"role": "user", "content": results})
+
+    print("[stopped: too many turns]")
+    return max_turns, cost
+
+
+def color(code, text):
+    return f"\033[{code}m{text}\033[0m"
+
+
+def short(text, n=160):
+    return text if len(text) <= n else text[:n] + "…"
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] == ["--repo"]:
+        REPO, args = Path(args[1]).resolve(), args[2:]
+    task = " ".join(args) or "What does this repository do?"
+    turns, cost = run_agent(task)
+    print(f"\n{turns} turns, {cost}")
