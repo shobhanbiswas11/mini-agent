@@ -86,6 +86,17 @@ def run_command(command):
     return f"exit code {result.returncode}\n{output[-8000:]}"
 
 
+@tool("Search all files for a regular expression. Returns matching lines as path:line: text.",
+      pattern="a Python regular expression")
+def search(pattern):
+    hits = []
+    for path in all_files():
+        for number, line in enumerate((REPO / path).read_text(errors="ignore").splitlines(), 1):
+            if re.search(pattern, line):
+                hits.append(f"{path}:{number}: {line.strip()}")
+    return "\n".join(hits[:100]) or "no matches"
+
+
 def all_files():
     skip = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
     return [str(p.relative_to(REPO)) for p in sorted(REPO.rglob("*")) if p.is_file() and not skip & set(p.parts)]
