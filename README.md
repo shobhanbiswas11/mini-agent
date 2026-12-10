@@ -1,10 +1,19 @@
-# mini-agent
+# mini-agent: a coding agent in Python in about 150 lines
 
-A coding agent in about 120 lines of plain Python, no framework. It reads a repo, edits code, runs the tests and keeps going until they pass. It comes with guardrails in code and an 8-bug benchmark that scores it.
+**A coding agent is a loop around a model call.** You send the model the task and a list of tools (list files, read a file, edit a file, run a command). When it asks for a tool, your code runs it and sends back the result. When it answers in plain text, it's done. This repo is that loop in plain Python with the Anthropic SDK and no framework: it reads a repo, edits code, runs the tests and keeps going until they pass. It comes with guardrails in code and an 8-bug benchmark that scores it.
 
-This is the code from the live workshop **What's Left for Developers When AI Writes the Code** ([shobhanbiswas.com/live](https://shobhanbiswas.com/live/)). In the workshop it shows the agent in 4 parts (the model, the tools, the loop, the context) and how you lock it down and prove it works. You don't need to run anything to follow the session; this repo is here so you can read it, run it and change it afterwards.
+The step-by-step write-up, with the code explained and the run results: **[Build a coding agent in Python in 150 lines](https://shobhanbiswas.com/writing/build-a-coding-agent-in-python/)**.
 
-Not affiliated with Anthropic. It uses the Anthropic API, so running it costs a little (the full 8-bug benchmark on `claude-haiku-5-5` was under ₹1 in our runs).
+| Part | What it is | Where |
+|---|---|---|
+| Model | the thing that decides | one `client.messages.create(...)` call in `run_agent()` |
+| Tools | plain functions the model can ask you to run | `list_files`, `read_file`, `edit_file`, `run_command`, `search` |
+| Loop | call, run the tools, send results back, repeat | `run_agent()`, with a turn limit |
+| Context | everything the model knows on this turn | the `messages` list |
+
+On `claude-haiku-5-5` it fixed all 8 benchmark bugs, twice, for ₹0.70 and ₹0.56 in total (runs from 28 Nov 2026).
+
+Not affiliated with Anthropic. It uses the Anthropic API, so running it costs a little.
 
 ## Setup
 
@@ -31,7 +40,7 @@ python agent.py --repo /path/to/your/repo "your task"      # try it on your own 
 
 ## The steps
 
-Each git tag is one stage of the live build. `git checkout step-3` jumps there; `git diff step-2 step-3` shows what it adds.
+Each git tag is one stage of the build. `git checkout step-3` jumps there; `git diff step-2 step-3` shows what it adds.
 
 | Tag | What it adds |
 |---|---|
@@ -47,7 +56,7 @@ Each git tag is one stage of the live build. `git checkout step-3` jumps there; 
 ```sh
 python bench/run.py               # all 8 bugs in parallel
 python bench/run.py --only 03     # one bug
-python bench/run.py --cached      # the last saved run
+python bench/run.py --cached      # show the last saved run again
 ```
 
 Each task copies a clean app (`bench/fixture`), plants one bug (`bench/tasks/*/overlay`), gives the agent only the user's bug report, then puts the original tests back and runs them plus a hidden test the agent never saw. Every run's trace is saved in `bench/results/`.
@@ -55,3 +64,5 @@ Each task copies a clean app (`bench/fixture`), plants one bug (`bench/tasks/*/o
 ## What the real tools have that this doesn't
 
 Finding the right code in a 50,000-file repo, context management for long sessions, cost caps, a real sandbox (containers, network rules), observability, and evals on every change. That's the other 95%.
+
+More on what sits around an agent like this: [how Claude Code works under the hood](https://shobhanbiswas.com/writing/claude-code-under-the-hood/) and [harness engineering](https://shobhanbiswas.com/writing/harness-engineering/). Courses: [learnwithshobhan.com](https://learnwithshobhan.com/courses?utm_source=github&utm_medium=readme&utm_campaign=all-access&utm_content=mini-agent).

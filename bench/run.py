@@ -2,7 +2,7 @@
 #   python bench/run.py                 run all 8 tasks in parallel
 #   python bench/run.py --only 03       run one task
 #   python bench/run.py --min-score 7   exit with an error below 7/8 (for CI)
-#   python bench/run.py --cached        show the last saved run (if the wifi dies during the workshop)
+#   python bench/run.py --cached        show the last saved run (no API calls)
 import json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
