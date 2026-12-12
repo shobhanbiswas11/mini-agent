@@ -2,7 +2,7 @@
 
 **A coding agent is a loop around a model call.** You send the model the task and a list of tools (list files, read a file, edit a file, run a command). When it asks for a tool, your code runs it and sends back the result. When it answers in plain text, it's done. This repo is that loop in plain Python with the Anthropic SDK and no framework: it reads a repo, edits code, runs the tests and keeps going until they pass. It comes with guardrails in code and an 8-bug benchmark that scores it.
 
-The step-by-step write-up, with the code explained and the run results: **[Build a coding agent in Python in 150 lines](https://shobhanbiswas.com/writing/build-a-coding-agent-in-python/)**.
+The step-by-step write-up, with the code explained and the run results: **[Build a coding agent in Python in 150 lines](https://learnwithshobhan.com/blog/build-a-coding-agent-in-python)**.
 
 | Part | What it is | Where |
 |---|---|---|
@@ -65,4 +65,4 @@ Each task copies a clean app (`bench/fixture`), plants one bug (`bench/tasks/*/o
 
 Finding the right code in a 50,000-file repo, context management for long sessions, cost caps, a real sandbox (containers, network rules), observability, and evals on every change. That's the other 95%.
 
-More on what sits around an agent like this: [how Claude Code works under the hood](https://shobhanbiswas.com/writing/claude-code-under-the-hood/) and [harness engineering](https://shobhanbiswas.com/writing/harness-engineering/). Courses: [learnwithshobhan.com](https://learnwithshobhan.com/courses?utm_source=github&utm_medium=readme&utm_campaign=all-access&utm_content=mini-agent).
+More on what sits around an agent like this: [how Claude Code works under the hood](https://learnwithshobhan.com/blog/claude-code-under-the-hood) and [harness engineering](https://learnwithshobhan.com/blog/harness-engineering). Courses: [learnwithshobhan.com](https://learnwithshobhan.com/courses?utm_source=github&utm_medium=readme&utm_campaign=all-access&utm_content=mini-agent).
